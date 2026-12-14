@@ -1,4 +1,6 @@
 
+// The bookshop's catalog and its one search tool.
+
 export const BOOKS = [
   { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', mood: ['thoughtful', 'imaginative'], pages: 304 },
   { title: 'Piranesi', author: 'Susanna Clarke', mood: ['dreamy', 'calm', 'mysterious'], pages: 272 },
@@ -50,7 +52,6 @@ export const BOOK_TOOLS = [
     annotations: { readOnlyHint: true },
   },
 ];
-
 
 export function readMaxPages(value) {
   if (value === undefined || value === null) {
