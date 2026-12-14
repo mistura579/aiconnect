@@ -8,10 +8,10 @@ import { readFile } from 'node:fs/promises';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { BOOK_TOOLS, SEARCH_BOOKS, searchBooks } from './catalog.mjs';
+const PORT = Number(process.env.PORT) || 7107;
 import { prepareMcp } from './cors.mjs';
 
-const PORT = 7107;
+
 // The sites that may call this server from another origin, separated by commas, or *. Empty while the page and the
 // server share one origin.
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN ?? '';
@@ -58,4 +58,4 @@ createServer((request, response) => {
     console.error(error);
     response.writeHead(500).end();
   });
-}).listen(PORT, () => console.log(`Bookshop on http://localhost:${PORT}`));
+}).listen(PORT, '0.0.0.0', () => console.log(`Bookshop on port ${PORT}`));
