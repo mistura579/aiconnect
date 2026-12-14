@@ -1,29 +1,34 @@
-<!doctype html>
-<!--
-  A bookshop page with no build step. One script tag from jsDelivr defines <aiconnect-chat>, and the chat
-  reads the shop's tools from the MCP server that server.mjs runs at /api/mcp. The visitor's own AI
-  account answers, through AI Wallet or a sign in to OpenRouter.
--->
+
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Bookwise AI | Smart Book Discovery</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      defer
+    ></script>
+
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         margin: 0;
-        background: var(--aic-ground);
-        color: var(--aic-ink);
+        background: var(--aic-ground, #f7f8fc);
+        color: var(--aic-ink, #172033);
         font-family: system-ui, sans-serif;
       }
 
       main {
         display: grid;
-        gap: 20px;
-        max-width: 760px;
+        gap: 24px;
+        max-width: 1000px;
         margin: 0 auto;
-        padding: 32px 20px 80px;
+        padding: 40px 20px 80px;
       }
 
       h1 {
@@ -34,14 +39,14 @@
 
       p {
         margin: 0;
-        color: var(--aic-muted);
-        font-size: 17px;
-        line-height: 1.5;
+        color: var(--aic-muted, #687386);
+        font-size: 16px;
+        line-height: 1.6;
       }
 
       .frame-notice {
         padding: 12px 16px;
-        border: 1px solid var(--aic-border);
+        border: 1px solid var(--aic-border, #dce1e9);
         border-radius: 12px;
       }
 
@@ -49,108 +54,232 @@
         display: none;
       }
 
+      .book-gallery {
+        display: grid;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .book-gallery h2 {
+        margin: 0;
+        font-size: 25px;
+      }
+
+      .book-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 24px 18px;
+        margin-top: 12px;
+      }
+
+      .book-card {
+        min-width: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .book-cover {
+        width: 100%;
+        height: 205px;
+        padding: 16px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #ffffff;
+        background: linear-gradient(145deg, #263f63, #101d35);
+        border-radius: 5px 12px 12px 5px;
+        box-shadow: 3px 5px 12px rgba(16, 29, 53, 0.2);
+        border-left: 5px solid rgba(255, 255, 255, 0.16);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .book-cover::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 3px 8px 8px 3px;
+        pointer-events: none;
+      }
+
+      .book-cover span {
+        position: relative;
+        z-index: 1;
+        font-family: Georgia, serif;
+        font-size: 17px;
+        font-weight: bold;
+        line-height: 1.35;
+      }
+
+      .book-card:nth-child(3n + 2) .book-cover {
+        background: linear-gradient(145deg, #40566b, #172b40);
+      }
+
+      .book-card:nth-child(3n) .book-cover {
+        background: linear-gradient(145deg, #334b59, #142b39);
+      }
+
+      .book-card h3 {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .book-card .author {
+        font-size: 13px;
+      }
+
+      .book-card .pages {
+        color: var(--aic-muted, #687386);
+        font-size: 12px;
+      }
+
       aiconnect-chat {
         --aic-inline-height: 640px;
       }
+
+      @media (max-width: 480px) {
+        main {
+          padding: 28px 16px 60px;
+        }
+
+        .book-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 20px 14px;
+        }
+
+        .book-cover {
+          height: 190px;
+        }
+      }
     </style>
   </head>
+
   <body>
     <main>
-<h1>Find Your Next Favourite Book</h1>
-      <p>Discover your next great read with Bookwise AI. Tell us your mood, interests, or reading preferences, and let your personal AI assistant find the perfect match.</p>
-      <p class="frame-notice" hidden>
-        AI Wallet works on top level pages. Open this preview in its own tab to answer with the wallet, or sign in
-        to OpenRouter from the chat.
+      <h1>Find Your Next Favourite Book</h1>
+
+      <p>
+        Discover your next great read with Bookwise AI. Tell us your mood,
+        interests, or reading preferences, and let your personal AI assistant
+        find the perfect match.
       </p>
-      
-<section class="book-gallery">
-  <h2>Explore the Book Collection</h2>
-  <p>Discover your next great read from our handpicked collection.</p>
-  <div id="book-grid" class="book-grid">
-    <p>Loading our book collection...</p>
-  </div>
-</section>
-<aiconnect-chat
-  variant="inline"
-  mcp="/api/mcp"
-  heading="Bookwise AI Assistant"
-  credit
-  system="You are a helpful bookstore discovery assistant. Always search the catalog before recommending a book. Only recommend books returned by the search tool. Understand the visitor's mood, interests, genre, themes and page limits. If the visitor says cozy, use the catalog's cosy mood. If a search with a page limit returns no books, search again with the same mood but without the page limit. If alternatives are found, explain honestly that they exceed the requested page limit and state their actual page counts. Never invent books, authors or page counts. Keep recommendations warm, concise and helpful. Answer in the visitor's language."
-  suggestions='["A calm book for tonight", "An adventure under 320 pages"]'
-  tool-labels='{"search_books": "Searching the catalog"}'
-></aiconnect-chat>
+
+      <p class="frame-notice" hidden>
+        AI Wallet works on top-level pages. Open this preview in its own tab to
+        answer with the wallet, or sign in to OpenRouter from the chat.
+      </p>
+
+      <section class="book-gallery">
+        <h2>Explore the Book Collection</h2>
+        <p>Discover your next great read from our handpicked collection.</p>
+
+        <div id="book-grid" class="book-grid">
+          <p>Loading our book collection...</p>
+        </div>
+      </section>
+
+      <aiconnect-chat
+        variant="inline"
+        mcp="/api/mcp"
+        heading="Bookwise AI Assistant"
+        credit
+        system="You are a helpful bookstore discovery assistant. Always search the catalog before recommending a book. Only recommend books returned by the search tool. Understand the visitor's mood, interests, genre, themes and page limits. If the visitor says cozy, use the catalog's cosy mood. If a search with a page limit returns no books, search again with the same mood but without the page limit. If alternatives are found, explain honestly that they exceed the requested page limit and state their actual page counts. Never invent books, authors or page counts. Keep recommendations warm, concise and helpful. Answer in the visitor's language."
+        suggestions='["A calm book for tonight", "An adventure under 320 pages"]'
+        tool-labels='{"search_books": "Searching the catalog"}'
+      ></aiconnect-chat>
     </main>
+
     <script>
-      // In an editor's preview frame, such as StackBlitz's, the page says how to reach AI Wallet.
       if (window.top !== window) {
-        document.querySelector('.frame-notice').hidden = false;
+        document.querySelector(".frame-notice").hidden = false;
       }
     </script>
-<script>
-const featuredBooks = [
-  { title: "The Alchemist", author: "Paulo Coelho", pages: 208 },
-  { title: "The Little Prince", author: "Antoine de Saint-Exupery", pages: 96 },
-  { title: "Atomic Habits", author: "James Clear", pages: 320 },
-  { title: "Educated", author: "Tara Westover", pages: 352 },
-  { title: "The Midnight Library", author: "Matt Haig", pages: 304 },
-  { title: "Before the Coffee Gets Cold", author: "Toshikazu Kawaguchi", pages: 213 },
-  { title: "The Seven Husbands of Evelyn Hugo", author: "Taylor Jenkins Reid", pages: 400 },
-  { title: "Where the Crawdads Sing", author: "Delia Owens", pages: 368 },
-  { title: "Eleanor Oliphant Is Completely Fine", author: "Gail Honeyman", pages: 336 },
-  { title: "The Song of Achilles", author: "Madeline Miller", pages: 416 },
-  { title: "Circe", author: "Madeline Miller", pages: 400 },
-  { title: "The Silent Patient", author: "Alex Michaelides", pages: 336 },
-  { title: "A Man Called Ove", author: "Fredrik Backman", pages: 337 },
-  { title: "The House in the Cerulean Sea", author: "TJ Klune", pages: 394 },
-  { title: "The Psychology of Money", author: "Morgan Housel", pages: 256 }
-];
 
-async function loadBookGallery() {
-  const grid = document.getElementById("book-grid");
-  grid.innerHTML = "";
+    <script>
+      const featuredBooks = [
+        { title: "The Alchemist", author: "Paulo Coelho", pages: 208 },
+        {
+          title: "The Little Prince",
+          author: "Antoine de Saint-Exupery",
+          pages: 96,
+        },
+        { title: "Atomic Habits", author: "James Clear", pages: 320 },
+        { title: "Educated", author: "Tara Westover", pages: 352 },
+        { title: "The Midnight Library", author: "Matt Haig", pages: 304 },
+        {
+          title: "Before the Coffee Gets Cold",
+          author: "Toshikazu Kawaguchi",
+          pages: 213,
+        },
+        {
+          title: "The Seven Husbands of Evelyn Hugo",
+          author: "Taylor Jenkins Reid",
+          pages: 400,
+        },
+        { title: "Where the Crawdads Sing", author: "Delia Owens", pages: 368 },
+        {
+          title: "Eleanor Oliphant Is Completely Fine",
+          author: "Gail Honeyman",
+          pages: 336,
+        },
+        {
+          title: "The Song of Achilles",
+          author: "Madeline Miller",
+          pages: 416,
+        },
+        { title: "Circe", author: "Madeline Miller", pages: 400 },
+        { title: "The Silent Patient", author: "Alex Michaelides", pages: 336 },
+        { title: "A Man Called Ove", author: "Fredrik Backman", pages: 337 },
+        {
+          title: "The House in the Cerulean Sea",
+          author: "TJ Klune",
+          pages: 394,
+        },
+        {
+          title: "The Psychology of Money",
+          author: "Morgan Housel",
+          pages: 256,
+        },
+      ];
 
-  for (const book of featuredBooks) {
-    const card = document.createElement("article");
-    card.className = "book-card";
+      function loadBookGallery() {
+        const grid = document.getElementById("book-grid");
+        grid.innerHTML = "";
 
-    const image = document.createElement("img");
-image.alt = "Cover of " + book.title;
-image.loading = "lazy";
+        featuredBooks.forEach((book) => {
+          const card = document.createElement("article");
+          card.className = "book-card";
 
-image.onerror = () => {
-  const fallback = document.createElement("div");
-  fallback.textContent = book.title;
-  fallback.style.width = "140px";
-  fallback.style.height = "200px";
-  fallback.style.background = "#26364a";
-  fallback.style.color = "#ffffff";
-  fallback.style.display = "flex";
-  fallback.style.alignItems = "center";
-  fallback.style.justifyContent = "center";
-  fallback.style.textAlign = "center";
-  fallback.style.padding = "12px";
-  fallback.style.boxSizing = "border-box";
-  fallback.style.fontWeight = "bold";
-  image.replaceWith(fallback);
-};
+          const cover = document.createElement("div");
+          cover.className = "book-cover";
 
-image.src = "https://covers.openlibrary.org/b/title/" +
-  encodeURIComponent(book.title) + "-M.jpg";
+          const coverTitle = document.createElement("span");
+          coverTitle.textContent = book.title;
+          cover.appendChild(coverTitle);
 
-    const details = document.createElement("div");
-    details.innerHTML = `
-      <h3>${book.title}</h3>
-      <p>${book.author}</p>
-      <span>${book.pages} pages</span>
-    `;
+          const details = document.createElement("div");
 
-    card.append(image, details);
-    grid.appendChild(card);
-  }
-}
+          const title = document.createElement("h3");
+          title.textContent = book.title;
 
-loadBookGallery();
-</script>
-    
+          const author = document.createElement("p");
+          author.className = "author";
+          author.textContent = book.author;
+
+          const pages = document.createElement("span");
+          pages.className = "pages";
+          pages.textContent = book.pages + " pages";
+
+          details.append(title, author, pages);
+          card.append(cover, details);
+          grid.appendChild(card);
+        });
+      }
+
+      loadBookGallery();
+    </script>
   </body>
 </html>
