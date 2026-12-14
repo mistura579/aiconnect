@@ -51,6 +51,7 @@ export const BOOK_TOOLS = [
   },
 ];
 
+
 export function readMaxPages(value) {
   if (value === undefined || value === null) {
     return { maxPages: Infinity };
