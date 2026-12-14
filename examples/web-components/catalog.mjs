@@ -66,16 +66,29 @@ export function readMaxPages(value) {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
   if (typeof number === 'number' && Number.isFinite(number)) {
     return { maxPages: number };
-  }
-  return { error: `maxPages must be a number of pages, such as 300, or left out. It was ${JSON.stringify(value)}.` };
-}
-
-// The books of the mood and the page limit, or the error the model reads when maxPages is not a number.
-export function searchBooks(args) {
+  export function searchBooks(args) {
   const limit = readMaxPages(args.maxPages);
+
   if ('error' in limit) {
     return limit;
   }
-  const mood = typeof args.mood === 'string' ? args.mood.toLowerCase() : null;
-  return { books: BOOKS.filter((book) => (!mood || book.mood.includes(mood)) && book.pages <= limit.maxPages) };
+
+  let mood = typeof args.mood === 'string'
+    ? args.mood.toLowerCase().trim()
+    : null;
+
+  if (mood === 'cozy') {
+    mood = 'cosy';
+  }
+
+  const books = BOOKS.filter(
+    (book) =>
+      (!mood || book.mood.includes(mood)) &&
+      book.pages <= limit.maxPages
+  );
+
+  return {
+    count: books.length,
+    books
+  };
 }
