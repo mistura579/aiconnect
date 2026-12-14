@@ -86,5 +86,53 @@
         document.querySelector('.frame-notice').hidden = false;
       }
     </script>
+<script>
+const featuredBooks = [
+  { title: "The Alchemist", author: "Paulo Coelho", pages: 208 },
+  { title: "The Little Prince", author: "Antoine de Saint-Exupery", pages: 96 },
+  { title: "Atomic Habits", author: "James Clear", pages: 320 },
+  { title: "Educated", author: "Tara Westover", pages: 352 },
+  { title: "The Midnight Library", author: "Matt Haig", pages: 304 },
+  { title: "Before the Coffee Gets Cold", author: "Toshikazu Kawaguchi", pages: 213 },
+  { title: "The Seven Husbands of Evelyn Hugo", author: "Taylor Jenkins Reid", pages: 400 },
+  { title: "Where the Crawdads Sing", author: "Delia Owens", pages: 368 },
+  { title: "Eleanor Oliphant Is Completely Fine", author: "Gail Honeyman", pages: 336 },
+  { title: "The Song of Achilles", author: "Madeline Miller", pages: 416 },
+  { title: "Circe", author: "Madeline Miller", pages: 400 },
+  { title: "The Silent Patient", author: "Alex Michaelides", pages: 336 },
+  { title: "A Man Called Ove", author: "Fredrik Backman", pages: 337 },
+  { title: "The House in the Cerulean Sea", author: "TJ Klune", pages: 394 },
+  { title: "The Psychology of Money", author: "Morgan Housel", pages: 256 }
+];
+
+async function loadBookGallery() {
+  const grid = document.getElementById("book-grid");
+  grid.innerHTML = "";
+
+  for (const book of featuredBooks) {
+    const card = document.createElement("article");
+    card.className = "book-card";
+
+    const image = document.createElement("img");
+    image.alt = "Cover of " + book.title;
+    image.loading = "lazy";
+    image.src = "https://covers.openlibrary.org/b/title/" +
+      encodeURIComponent(book.title) + "-M.jpg";
+
+    const details = document.createElement("div");
+    details.innerHTML = `
+      <h3>${book.title}</h3>
+      <p>${book.author}</p>
+      <span>${book.pages} pages</span>
+    `;
+
+    card.append(image, details);
+    grid.appendChild(card);
+  }
+}
+
+loadBookGallery();
+</script>
+    
   </body>
 </html>
