@@ -1,12 +1,30 @@
 // The bookshop's catalog and its one search tool, which the MCP server of server.mjs serves to the chat.
 
+
 export const BOOKS = [
-  { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', mood: ['thoughtful', 'cold'], pages: 304 },
+  { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', mood: ['thoughtful', 'imaginative'], pages: 304 },
   { title: 'Piranesi', author: 'Susanna Clarke', mood: ['dreamy', 'calm', 'mysterious'], pages: 272 },
-  { title: 'The Hobbit', author: 'J. R. R. Tolkien', mood: ['cosy', 'adventurous'], pages: 310 },
+  { title: 'The Hobbit', author: 'J. R. R. Tolkien', mood: ['cosy', 'adventurous', 'magical'], pages: 310 },
   { title: 'Project Hail Mary', author: 'Andy Weir', mood: ['funny', 'adventurous', 'hopeful'], pages: 496 },
-  { title: 'Gilead', author: 'Marilynne Robinson', mood: ['calm', 'thoughtful', 'hopeful'], pages: 247 },
+  { title: 'Gilead', author: 'Marilynne Robinson', mood: ['calm', 'thoughtful', 'reflective'], pages: 247 },
+
+  { title: 'The Alchemist', author: 'Paulo Coelho', mood: ['inspiring', 'hopeful', 'reflective'], pages: 208 },
+  { title: 'The Little Prince', author: 'Antoine de Saint-Exupery', mood: ['dreamy', 'thoughtful', 'magical'], pages: 96 },
+  { title: 'Atomic Habits', author: 'James Clear', mood: ['practical', 'inspiring', 'growth'], pages: 320 },
+  { title: 'Educated', author: 'Tara Westover', mood: ['thoughtful', 'emotional', 'inspiring'], pages: 352 },
+  { title: 'The Midnight Library', author: 'Matt Haig', mood: ['hopeful', 'thoughtful', 'dreamy'], pages: 304 },
+  { title: 'Before the Coffee Gets Cold', author: 'Toshikazu Kawaguchi', mood: ['calm', 'emotional', 'thoughtful'], pages: 213 },
+  { title: 'The Seven Husbands of Evelyn Hugo', author: 'Taylor Jenkins Reid', mood: ['romantic', 'dramatic', 'emotional'], pages: 400 },
+  { title: 'Where the Crawdads Sing', author: 'Delia Owens', mood: ['mysterious', 'romantic', 'thoughtful'], pages: 368 },
+  { title: 'Eleanor Oliphant Is Completely Fine', author: 'Gail Honeyman', mood: ['funny', 'emotional', 'hopeful'], pages: 336 },
+  { title: 'The Song of Achilles', author: 'Madeline Miller', mood: ['romantic', 'emotional', 'imaginative'], pages: 416 },
+  { title: 'Circe', author: 'Madeline Miller', mood: ['magical', 'imaginative', 'adventurous'], pages: 400 },
+  { title: 'The Silent Patient', author: 'Alex Michaelides', mood: ['mysterious', 'suspenseful', 'dark'], pages: 336 },
+  { title: 'A Man Called Ove', author: 'Fredrik Backman', mood: ['funny', 'emotional', 'hopeful'], pages: 337 },
+  { title: 'The House in the Cerulean Sea', author: 'TJ Klune', mood: ['cosy', 'magical', 'uplifting'], pages: 394 },
+  { title: 'The Psychology of Money', author: 'Morgan Housel', mood: ['practical', 'thoughtful', 'inspiring'], pages: 256 },
 ];
+
 
 // The catalog's mood words, offered to the model as the only values of `mood`: a word outside them, such as
 // cozy for the catalog's cosy, would find no book.
