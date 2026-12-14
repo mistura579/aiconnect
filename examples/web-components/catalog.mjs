@@ -1,5 +1,3 @@
-// The bookshop's catalog and its one search tool, which the MCP server of server.mjs serves to the chat.
-
 
 export const BOOKS = [
   { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', mood: ['thoughtful', 'imaginative'], pages: 304 },
@@ -7,7 +5,6 @@ export const BOOKS = [
   { title: 'The Hobbit', author: 'J. R. R. Tolkien', mood: ['cosy', 'adventurous', 'magical'], pages: 310 },
   { title: 'Project Hail Mary', author: 'Andy Weir', mood: ['funny', 'adventurous', 'hopeful'], pages: 496 },
   { title: 'Gilead', author: 'Marilynne Robinson', mood: ['calm', 'thoughtful', 'reflective'], pages: 247 },
-
   { title: 'The Alchemist', author: 'Paulo Coelho', mood: ['inspiring', 'hopeful', 'reflective'], pages: 208 },
   { title: 'The Little Prince', author: 'Antoine de Saint-Exupery', mood: ['dreamy', 'thoughtful', 'magical'], pages: 96 },
   { title: 'Atomic Habits', author: 'James Clear', mood: ['practical', 'inspiring', 'growth'], pages: 320 },
@@ -25,12 +22,8 @@ export const BOOKS = [
   { title: 'The Psychology of Money', author: 'Morgan Housel', mood: ['practical', 'thoughtful', 'inspiring'], pages: 256 },
 ];
 
-
-// The catalog's mood words, offered to the model as the only values of `mood`: a word outside them, such as
-// cozy for the catalog's cosy, would find no book.
 export const MOODS = [...new Set(BOOKS.flatMap((book) => book.mood))].sort();
 
-// A limit above the longest book filters nothing, so the schema stops there.
 const LONGEST_BOOK = Math.max(...BOOKS.map((book) => book.pages));
 
 export const SEARCH_BOOKS = 'search_books';
@@ -42,7 +35,11 @@ export const BOOK_TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        mood: { type: 'string', enum: MOODS, description: 'The mood the visitor asks for. Leave it out for any mood.' },
+        mood: {
+          type: 'string',
+          enum: MOODS,
+          description: 'The mood the visitor asks for. Leave it out for any mood.',
+        },
         maxPages: {
           type: 'number',
           maximum: LONGEST_BOOK,
@@ -50,32 +47,40 @@ export const BOOK_TOOLS = [
         },
       },
     },
-    // readOnlyHint tells an MCP client that the search only reads the catalog, so the client may run it without
-    // asking the visitor first.
     annotations: { readOnlyHint: true },
   },
 ];
 
-// The page limit the model sent. A model may write it as text, such as "300", so a numeric string counts as the
-// number it names, and null or no value means any length. Any other value is an error the model reads and corrects,
-// since a search without the limit would offer books longer than the visitor asked for.
 export function readMaxPages(value) {
   if (value === undefined || value === null) {
     return { maxPages: Infinity };
   }
-  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+
+  const number =
+    typeof value === 'string' && value.trim() !== ''
+      ? Number(value)
+      : value;
+
   if (typeof number === 'number' && Number.isFinite(number)) {
     return { maxPages: number };
-  export function searchBooks(args) {
+  }
+
+  return {
+    error: `maxPages must be a number of pages, such as 300, or left out. It was ${JSON.stringify(value)}.`,
+  };
+}
+
+export function searchBooks(args = {}) {
   const limit = readMaxPages(args.maxPages);
 
   if ('error' in limit) {
     return limit;
   }
 
-  let mood = typeof args.mood === 'string'
-    ? args.mood.toLowerCase().trim()
-    : null;
+  let mood =
+    typeof args.mood === 'string'
+      ? args.mood.toLowerCase().trim()
+      : null;
 
   if (mood === 'cozy') {
     mood = 'cosy';
@@ -89,6 +94,6 @@ export function readMaxPages(value) {
 
   return {
     count: books.length,
-    books
+    books,
   };
 }
