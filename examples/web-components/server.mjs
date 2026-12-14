@@ -5,9 +5,8 @@
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { BOOK_TOOLS, SEARCH_BOOKS, searchBooks } from './catalog.mjs';
 const PORT = Number(process.env.PORT) || 7107;
 import { prepareMcp } from './cors.mjs';
 
