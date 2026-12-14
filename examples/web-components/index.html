@@ -114,10 +114,28 @@ async function loadBookGallery() {
     card.className = "book-card";
 
     const image = document.createElement("img");
-    image.alt = "Cover of " + book.title;
-    image.loading = "lazy";
-    image.src = "https://covers.openlibrary.org/b/title/" +
-      encodeURIComponent(book.title) + "-M.jpg";
+image.alt = "Cover of " + book.title;
+image.loading = "lazy";
+
+image.onerror = () => {
+  const fallback = document.createElement("div");
+  fallback.textContent = book.title;
+  fallback.style.width = "140px";
+  fallback.style.height = "200px";
+  fallback.style.background = "#26364a";
+  fallback.style.color = "#ffffff";
+  fallback.style.display = "flex";
+  fallback.style.alignItems = "center";
+  fallback.style.justifyContent = "center";
+  fallback.style.textAlign = "center";
+  fallback.style.padding = "12px";
+  fallback.style.boxSizing = "border-box";
+  fallback.style.fontWeight = "bold";
+  image.replaceWith(fallback);
+};
+
+image.src = "https://covers.openlibrary.org/b/title/" +
+  encodeURIComponent(book.title) + "-M.jpg";
 
     const details = document.createElement("div");
     details.innerHTML = `
